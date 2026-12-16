@@ -28,14 +28,228 @@ TOKEN = secrets.token_urlsafe(16)  # impide que otras webs usen este servidor
 INACTIVIDAD = 300  # segundos sin página abierta antes de cerrarse
 REPO = "https://github.com/jordiet01/Youtube_downloader"
 pendiente = {}  # archivo ya preparado que aún no se ha guardado
+TEXTOS = {
+    'es': {
+        'nombre': 'Español',
+        'titulo': 'Descarga audio o vídeo',
+        'sub': 'Pega un enlace de YouTube y elige el formato.',
+        'enlace': 'https://www.youtube.com/watch?v=...',
+        'calidad': 'Calidad del vídeo (solo MP4)',
+        'maxima': 'Máxima disponible',
+        'audio': 'Audio',
+        'video': 'Vídeo',
+        'cerrar': 'Cerrar aplicación',
+        'cerrada': 'Aplicación cerrada. Ya puedes cerrar la pestaña.',
+        'caida': 'La aplicación está cerrada. Ábrela de nuevo.',
+        'guardarBtn': 'Elegir carpeta y guardar',
+        'paso': 'Paso {n} de {total}',
+        'completado': 'Completado',
+        'p_analizar': 'Analizar el enlace',
+        'p_video': 'Descargar vídeo',
+        'p_audio': 'Descargar audio',
+        'p_convertir': 'Convertir a MP3',
+        'p_unir': 'Unir vídeo y audio',
+        'p_guardar': 'Guardar en tu carpeta',
+        'preparando': 'Preparando…',
+        'carpeta': 'Elige una carpeta…',
+        'invalido': 'Pega un enlace válido.',
+        'pendiente': 'Aún no se ha guardado. Pulsa el botón para elegir carpeta.',
+        'listo': 'Listo. Guardado como {d}',
+        'error': 'No se ha podido completar:\n{d}',
+        'recargar': 'Recarga la página.',
+        'dialogo': 'Elige dónde guardar la descarga',
+    },
+    'en': {
+        'nombre': 'English',
+        'titulo': 'Download audio or video',
+        'sub': 'Paste a YouTube link and choose the format.',
+        'enlace': 'https://www.youtube.com/watch?v=...',
+        'calidad': 'Video quality (MP4 only)',
+        'maxima': 'Best available',
+        'audio': 'Audio',
+        'video': 'Video',
+        'cerrar': 'Quit app',
+        'cerrada': 'App closed. You can close this tab.',
+        'caida': 'The app is closed. Open it again.',
+        'guardarBtn': 'Choose folder and save',
+        'paso': 'Step {n} of {total}',
+        'completado': 'Completed',
+        'p_analizar': 'Analyze the link',
+        'p_video': 'Download video',
+        'p_audio': 'Download audio',
+        'p_convertir': 'Convert to MP3',
+        'p_unir': 'Merge video and audio',
+        'p_guardar': 'Save to your folder',
+        'preparando': 'Preparing…',
+        'carpeta': 'Choose a folder…',
+        'invalido': 'Paste a valid link.',
+        'pendiente': 'Not saved yet. Press the button to choose a folder.',
+        'listo': 'Done. Saved as {d}',
+        'error': 'Could not complete:\n{d}',
+        'recargar': 'Reload the page.',
+        'dialogo': 'Choose where to save the download',
+    },
+    'ca': {
+        'nombre': 'Català',
+        'titulo': 'Descarrega àudio o vídeo',
+        'sub': 'Enganxa un enllaç de YouTube i tria el format.',
+        'enlace': 'https://www.youtube.com/watch?v=...',
+        'calidad': 'Qualitat del vídeo (només MP4)',
+        'maxima': 'Màxima disponible',
+        'audio': 'Àudio',
+        'video': 'Vídeo',
+        'cerrar': "Tanca l'aplicació",
+        'cerrada': 'Aplicació tancada. Ja pots tancar la pestanya.',
+        'caida': "L'aplicació està tancada. Torna-la a obrir.",
+        'guardarBtn': 'Tria la carpeta i desa',
+        'paso': 'Pas {n} de {total}',
+        'completado': 'Completat',
+        'p_analizar': "Analitzar l'enllaç",
+        'p_video': 'Descarregar el vídeo',
+        'p_audio': "Descarregar l'àudio",
+        'p_convertir': 'Convertir a MP3',
+        'p_unir': 'Unir vídeo i àudio',
+        'p_guardar': 'Desar a la teva carpeta',
+        'preparando': 'Preparant…',
+        'carpeta': 'Tria una carpeta…',
+        'invalido': 'Enganxa un enllaç vàlid.',
+        'pendiente': "Encara no s'ha desat. Prem el botó per triar la carpeta.",
+        'listo': 'Fet. Desat com a {d}',
+        'error': "No s'ha pogut completar:\n{d}",
+        'recargar': 'Recarrega la pàgina.',
+        'dialogo': 'Tria on desar la descàrrega',
+    },
+    'fr': {
+        'nombre': 'Français',
+        'titulo': "Télécharger de l'audio ou de la vidéo",
+        'sub': 'Collez un lien YouTube et choisissez le format.',
+        'enlace': 'https://www.youtube.com/watch?v=...',
+        'calidad': 'Qualité vidéo (MP4 uniquement)',
+        'maxima': 'Meilleure disponible',
+        'audio': 'Audio',
+        'video': 'Vidéo',
+        'cerrar': "Quitter l'application",
+        'cerrada': "Application fermée. Vous pouvez fermer l'onglet.",
+        'caida': "L'application est fermée. Rouvrez-la.",
+        'guardarBtn': 'Choisir le dossier et enregistrer',
+        'paso': 'Étape {n} sur {total}',
+        'completado': 'Terminé',
+        'p_analizar': 'Analyser le lien',
+        'p_video': 'Télécharger la vidéo',
+        'p_audio': "Télécharger l'audio",
+        'p_convertir': 'Convertir en MP3',
+        'p_unir': 'Fusionner vidéo et audio',
+        'p_guardar': 'Enregistrer dans votre dossier',
+        'preparando': 'Préparation…',
+        'carpeta': 'Choisissez un dossier…',
+        'invalido': 'Collez un lien valide.',
+        'pendiente': 'Pas encore enregistré. Appuyez sur le bouton pour choisir un dossier.',
+        'listo': 'Terminé. Enregistré sous {d}',
+        'error': 'Impossible de terminer :\n{d}',
+        'recargar': 'Rechargez la page.',
+        'dialogo': 'Choisissez où enregistrer le fichier',
+    },
+    'it': {
+        'nombre': 'Italiano',
+        'titulo': 'Scarica audio o video',
+        'sub': 'Incolla un link di YouTube e scegli il formato.',
+        'enlace': 'https://www.youtube.com/watch?v=...',
+        'calidad': 'Qualità video (solo MP4)',
+        'maxima': 'Massima disponibile',
+        'audio': 'Audio',
+        'video': 'Video',
+        'cerrar': 'Chiudi applicazione',
+        'cerrada': 'Applicazione chiusa. Puoi chiudere la scheda.',
+        'caida': "L'applicazione è chiusa. Riaprila.",
+        'guardarBtn': 'Scegli cartella e salva',
+        'paso': 'Passaggio {n} di {total}',
+        'completado': 'Completato',
+        'p_analizar': 'Analizzare il link',
+        'p_video': 'Scaricare il video',
+        'p_audio': "Scaricare l'audio",
+        'p_convertir': 'Convertire in MP3',
+        'p_unir': 'Unire video e audio',
+        'p_guardar': 'Salvare nella tua cartella',
+        'preparando': 'Preparazione…',
+        'carpeta': 'Scegli una cartella…',
+        'invalido': 'Incolla un link valido.',
+        'pendiente': 'Non ancora salvato. Premi il pulsante per scegliere la cartella.',
+        'listo': 'Fatto. Salvato come {d}',
+        'error': 'Impossibile completare:\n{d}',
+        'recargar': 'Ricarica la pagina.',
+        'dialogo': 'Scegli dove salvare il file',
+    },
+    'pt': {
+        'nombre': 'Português',
+        'titulo': 'Transferir áudio ou vídeo',
+        'sub': 'Cole uma ligação do YouTube e escolha o formato.',
+        'enlace': 'https://www.youtube.com/watch?v=...',
+        'calidad': 'Qualidade do vídeo (apenas MP4)',
+        'maxima': 'Máxima disponível',
+        'audio': 'Áudio',
+        'video': 'Vídeo',
+        'cerrar': 'Fechar aplicação',
+        'cerrada': 'Aplicação fechada. Já pode fechar o separador.',
+        'caida': 'A aplicação está fechada. Abra-a novamente.',
+        'guardarBtn': 'Escolher pasta e guardar',
+        'paso': 'Passo {n} de {total}',
+        'completado': 'Concluído',
+        'p_analizar': 'Analisar a ligação',
+        'p_video': 'Transferir o vídeo',
+        'p_audio': 'Transferir o áudio',
+        'p_convertir': 'Converter para MP3',
+        'p_unir': 'Unir vídeo e áudio',
+        'p_guardar': 'Guardar na sua pasta',
+        'preparando': 'A preparar…',
+        'carpeta': 'Escolha uma pasta…',
+        'invalido': 'Cole uma ligação válida.',
+        'pendiente': 'Ainda não foi guardado. Prima o botão para escolher a pasta.',
+        'listo': 'Pronto. Guardado como {d}',
+        'error': 'Não foi possível concluir:\n{d}',
+        'recargar': 'Recarregue a página.',
+        'dialogo': 'Escolha onde guardar o ficheiro',
+    },
+    'de': {
+        'nombre': 'Deutsch',
+        'titulo': 'Audio oder Video herunterladen',
+        'sub': 'Füge einen YouTube-Link ein und wähle das Format.',
+        'enlace': 'https://www.youtube.com/watch?v=...',
+        'calidad': 'Videoqualität (nur MP4)',
+        'maxima': 'Beste verfügbare',
+        'audio': 'Audio',
+        'video': 'Video',
+        'cerrar': 'App beenden',
+        'cerrada': 'App beendet. Du kannst den Tab schließen.',
+        'caida': 'Die App ist geschlossen. Öffne sie erneut.',
+        'guardarBtn': 'Ordner wählen und speichern',
+        'paso': 'Schritt {n} von {total}',
+        'completado': 'Abgeschlossen',
+        'p_analizar': 'Link analysieren',
+        'p_video': 'Video herunterladen',
+        'p_audio': 'Audio herunterladen',
+        'p_convertir': 'In MP3 umwandeln',
+        'p_unir': 'Video und Audio zusammenfügen',
+        'p_guardar': 'In deinem Ordner speichern',
+        'preparando': 'Vorbereitung…',
+        'carpeta': 'Wähle einen Ordner…',
+        'invalido': 'Füge einen gültigen Link ein.',
+        'pendiente': 'Noch nicht gespeichert. Drücke den Button, um einen Ordner zu wählen.',
+        'listo': 'Fertig. Gespeichert als {d}',
+        'error': 'Konnte nicht abgeschlossen werden:\n{d}',
+        'recargar': 'Lade die Seite neu.',
+        'dialogo': 'Wähle den Speicherort',
+    },
+}
+AJUSTES = Path.home() / ".descargador.json"  # recuerda el idioma elegido
+idioma = ""  # vacío: el del dispositivo
 CALIDADES = ("max", "2160", "1440", "1080", "720", "480", "360", "240")
-estado = {"ocupado": False, "mensaje": "", "porcentaje": None, "resultado": "",
+estado = {"ocupado": False, "mensaje": "", "detalle": "", "porcentaje": None, "resultado": "",
           "pasos": [], "paso": 0, "segundos": 0}
 inicio_paso = time.time()
 ultimo_contacto = time.time()
 
 PAGINA = """<!doctype html>
-<html lang="es"><meta charset="utf-8">
+<html><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Descargador</title>
 <style>
@@ -49,6 +263,11 @@ PAGINA = """<!doctype html>
  header{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.5rem;
         background:linear-gradient(120deg,var(--a),var(--b));color:#fff}
  header strong{font-size:1.2rem}
+ header select,header button{height:2.4rem;white-space:nowrap}
+ header select{cursor:pointer;margin:0;padding:.5rem 2.2rem .5rem .8rem!important;border:0;
+        background-color:rgba(255,255,255,.18);color:#fff;border-radius:8px}
+ header select{--suave:#fff} header option{color:#111}
+ .acciones{display:flex;gap:.6rem;align-items:center}
  header button{background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:8px;
         padding:.5rem .9rem}
  main{flex:1;display:flex;align-items:center;justify-content:center;padding:1.5rem}
@@ -95,17 +314,18 @@ PAGINA = """<!doctype html>
  footer{text-align:center;padding:1rem;color:var(--suave);font-size:.9rem}
  footer a{color:inherit;font-weight:600}
 </style>
-<header><strong>&#11015; Descargador</strong><button onclick="salir()">Cerrar aplicación</button></header>
+<header><strong>&#11015; Descargador</strong><div class="acciones"><select id="idioma" aria-label="Language" onchange="cambiarIdioma()"></select>
+ <button data-t="cerrar" onclick="salir()"></button></div></header>
 <main><section class="tarjeta">
- <h1>Descarga audio o vídeo</h1>
- <p class="sub">Pega un enlace de YouTube y elige el formato.</p>
+ <h1 data-t="titulo"></h1>
+ <p class="sub" data-t="sub"></p>
  <input id="url" placeholder="https://www.youtube.com/watch?v=..." autofocus>
- <label>Calidad del vídeo (solo MP4)
+ <label><span data-t="calidad"></span>
   <select id="calidad">
-   <option value="max">Máxima disponible</option>
+   <option value="max" data-t="maxima" selected></option>
    <option value="2160">2160p (4K)</option>
    <option value="1440">1440p</option>
-   <option value="1080" selected>1080p</option>
+   <option value="1080">1080p</option>
    <option value="720">720p</option>
    <option value="480">480p</option>
    <option value="360">360p</option>
@@ -113,8 +333,8 @@ PAGINA = """<!doctype html>
   </select>
  </label>
  <div class="botones">
-  <button id="mp3" onclick="bajar('mp3')">&#9835; MP3 · Audio</button>
-  <button id="mp4" onclick="bajar('mp4')">&#9654; MP4 · Vídeo</button>
+  <button id="mp3" onclick="bajar('mp3')">&#9835; MP3 · <span data-t="audio"></span></button>
+  <button id="mp4" onclick="bajar('mp4')">&#9654; MP4 · <span data-t="video"></span></button>
  </div>
  <div id="progreso" hidden>
   <ol id="pasos"></ol>
@@ -122,29 +342,55 @@ PAGINA = """<!doctype html>
   <div class="linea"><span id="fase"></span><span id="pct"></span></div>
  </div>
  <p id="estado"></p>
- <button id="guardar" onclick="guardar()" hidden>Elegir carpeta y guardar</button>
+ <button id="guardar" onclick="guardar()" data-t="guardarBtn" hidden></button>
 </section></main>
 <footer><a href="__REPO__" target="_blank" rel="noopener">GitHub · jordiet01/Youtube_downloader</a></footer>
 <script>
 const T="__TOKEN__", $=id=>document.getElementById(id);
+const TEXTOS=__TEXTOS__;
+const delDispositivo=navigator.languages.map(l=>l.slice(0,2).toLowerCase()).find(l=>TEXTOS[l]);
+let idioma="__IDIOMA__"||delDispositivo||"en", ultimo=null;
+const t=(clave,v={})=>(TEXTOS[idioma][clave]||"").replace(/\\{(\\w+)\\}/g,(_,k)=>v[k]);
+// un <select> mide lo que su opción más larga: lo ajustamos a la elegida
+function ajustarSelector(){
+  const s=$("idioma"), medida=document.createElement("span"), estilo=getComputedStyle(s);
+  medida.textContent=s.options[s.selectedIndex].text;
+  medida.style.cssText="position:absolute;visibility:hidden;white-space:nowrap";
+  medida.style.font=estilo.font;
+  document.body.append(medida);
+  s.style.width=Math.ceil(medida.getBoundingClientRect().width+parseFloat(estilo.paddingLeft)+
+    parseFloat(estilo.paddingRight)+2)+"px";
+  medida.remove();
+}
+function traducir(){
+  ajustarSelector();
+  document.documentElement.lang=idioma;
+  document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t(e.dataset.t));
+  if(ultimo)pintar(ultimo);
+}
+function cambiarIdioma(){idioma=$("idioma").value; traducir(); api("/idioma",{idioma})}
+for(const c in TEXTOS)$("idioma").add(new Option(TEXTOS[c].nombre,c));
+$("idioma").value=idioma;
 const api=(ruta,datos)=>fetch(ruta,{method:"POST",headers:{"X-Token":T},
-  body:JSON.stringify(datos||{})}).then(r=>r.json());
+  body:JSON.stringify({idioma,...datos})}).then(r=>r.json());
 function pintar(r){
+  ultimo=r;
+  const mensaje=r.mensaje?t(r.mensaje,{d:r.detalle}):"";
   const p=r.porcentaje, ok=r.resultado==="ok";
   $("mp3").disabled=$("mp4").disabled=$("calidad").disabled=r.ocupado;
   $("progreso").hidden=!r.ocupado && !ok;
   $("pasos").replaceChildren(...r.pasos.map((texto,i)=>{
     const li=document.createElement("li");
-    li.textContent=texto;
+    li.textContent=t("p_"+texto);
     li.className=ok||i<r.paso?"hecho":i===r.paso?"actual":"";
     return li;
   }));
   $("barra").className=r.ocupado&&p===null?"indefinida":"";
   $("barra").style.width=(p||0)+"%";
-  $("fase").textContent=!r.ocupado?(ok?"Completado":""):
-    r.pasos.length?`Paso ${r.paso+1} de ${r.pasos.length} · ${r.segundos} s`:r.mensaje;
+  $("fase").textContent=!r.ocupado?(ok?t("completado"):""):
+    r.pasos.length?t("paso",{n:r.paso+1,total:r.pasos.length})+` · ${r.segundos} s`:mensaje;
   $("pct").textContent=p===null?"":p+" %";
-  $("estado").textContent=r.ocupado?"":r.mensaje;
+  $("estado").textContent=r.ocupado?"":mensaje;
   $("estado").className=r.resultado;
   $("guardar").hidden=r.ocupado||r.resultado!=="pendiente";
 }
@@ -154,18 +400,20 @@ async function bajar(formato){
 }
 async function salir(){
   clearInterval(reloj); await api("/salir");
-  document.body.innerHTML="<main><p>Aplicación cerrada. Ya puedes cerrar la pestaña.</p></main>";
+  document.body.innerHTML="<main><p></p></main>";
+  document.querySelector("p").textContent=t("cerrada");
 }
 const reloj=setInterval(async()=>{
   try{pintar(await api("/estado"))}
-  catch{$("estado").textContent="La aplicación está cerrada. Ábrela de nuevo."}
+  catch{$("estado").textContent=t("caida")}
 },700);
+traducir();
 </script></html>"""
 
 
 def elegir_carpeta():
     """Abre el selector de carpetas del sistema. Devuelve None si se cancela."""
-    titulo = "Elige dónde guardar la descarga"
+    titulo = TEXTOS[idioma or "en"]["dialogo"]
     entorno, extra = os.environ.copy(), {}
     if sys.platform == "darwin":
         orden = ["osascript", "-e", "activate",
@@ -176,7 +424,7 @@ def elegir_carpeta():
             "Add-Type -AssemblyName System.Windows.Forms;"
             "$v=New-Object System.Windows.Forms.Form -Property @{TopMost=$true};"
             "$d=New-Object System.Windows.Forms.FolderBrowserDialog;"
-            "$d.Description='Elige donde guardar la descarga';"
+            f"""$d.Description='{titulo.replace("'", "''")}';"""
             "if($d.ShowDialog($v) -eq 'OK'){$d.SelectedPath}"
         )
         orden = ["powershell", "-NoProfile", "-STA", "-Command", script]
@@ -214,7 +462,7 @@ def progreso(d):
     if d["status"] != "downloading":
         return
     solo_audio = d.get("info_dict", {}).get("vcodec") == "none"
-    buscado = "Descargar audio" if solo_audio else "Descargar vídeo"
+    buscado = "audio" if solo_audio else "video"
     if buscado in estado["pasos"]:
         numero = estado["pasos"].index(buscado)
         if numero > estado["paso"]:
@@ -282,10 +530,8 @@ def nombre_libre(carpeta, titulo, extension):
 
 def procesar(url, formato, calidad, temporal):
     """Descarga y convierte en una carpeta temporal. Devuelve (archivo, título)."""
-    estado["pasos"] = (["Analizar el enlace", "Descargar audio", "Convertir a MP3"]
-                       if formato == "mp3" else
-                       ["Analizar el enlace", "Descargar vídeo", "Descargar audio",
-                        "Unir vídeo y audio"]) + ["Guardar en tu carpeta"]
+    estado["pasos"] = (["analizar", "audio", "convertir"] if formato == "mp3" else
+                       ["analizar", "video", "audio", "unir"]) + ["guardar"]
     empezar_paso(0)
     with yt_dlp.YoutubeDL(opciones(formato, calidad, temporal)) as ydl:
         info = ydl.extract_info(url, download=False)
@@ -310,17 +556,17 @@ def procesar(url, formato, calidad, temporal):
 def guardar():
     """Pregunta la carpeta y mueve allí el archivo preparado."""
     empezar_paso(len(estado["pasos"]) - 1)
-    estado["mensaje"] = "Elige una carpeta…"
+    estado["mensaje"] = "carpeta"
     carpeta = elegir_carpeta()
     if carpeta is None:
-        estado.update(mensaje="Aún no se ha guardado. Pulsa el botón para elegir carpeta.",
+        estado.update(mensaje="pendiente",
                       resultado="pendiente")
         return
     salida = pendiente["salida"]
     destino = nombre_libre(carpeta, pendiente["titulo"], salida.suffix[1:])
     shutil.move(salida, destino)
     limpiar_pendiente()
-    estado.update(mensaje=f"Listo. Guardado como {destino}", porcentaje=100, resultado="ok")
+    estado.update(mensaje="listo", detalle=str(destino), porcentaje=100, resultado="ok")
 
 
 def descargar(url, formato, calidad):
@@ -338,7 +584,7 @@ def trabajar(tarea):
         tarea()
     except Exception as e:
         texto = re.sub(r"\x1b\[[0-9;]*m", "", str(e))  # quita los códigos de color
-        estado.update(mensaje=f"No se ha podido completar:\n{texto}",
+        estado.update(mensaje="error", detalle=texto,
                       resultado="pendiente" if pendiente.get("salida") else "error")
     finally:
         estado["ocupado"] = False
@@ -360,25 +606,34 @@ class Servidor(BaseHTTPRequestHandler):
     def do_GET(self):
         if not self.host_valido() or self.path != "/":
             return self.responder("{}", codigo=404)
-        self.responder(PAGINA.replace("__TOKEN__", TOKEN).replace("__REPO__", REPO), "text/html")
+        self.responder(PAGINA.replace("__TOKEN__", TOKEN).replace("__REPO__", REPO)
+                       .replace("__IDIOMA__", idioma)
+                       .replace("__TEXTOS__", json.dumps(TEXTOS)), "text/html")
 
     def do_POST(self):
-        global ultimo_contacto
+        global ultimo_contacto, idioma
         if not self.host_valido() or self.headers.get("X-Token") != TOKEN:
-            return self.responder('{"mensaje":"Recarga la página"}', codigo=403)
+            return self.responder('{"mensaje":"recargar","ocupado":false,"pasos":[],"porcentaje":null,"resultado":"error"}', codigo=403)
         ultimo_contacto = time.time()
         largo = int(self.headers.get("Content-Length", 0))
         datos = json.loads(self.rfile.read(largo) or "{}")
 
+        if datos.get("idioma") in TEXTOS:
+            idioma = datos["idioma"]
+        if self.path == "/idioma":
+            try:
+                AJUSTES.write_text(json.dumps({"idioma": idioma}))
+            except OSError:
+                pass  # no es grave: solo no se recordará
         if self.path == "/descargar":
             url, formato = datos.get("url", ""), datos.get("formato")
             calidad = datos.get("calidad")
             if calidad not in CALIDADES:
-                calidad = "1080"
+                calidad = "max"
             if not url.startswith(("http://", "https://")) or formato not in ("mp3", "mp4"):
-                estado.update(mensaje="Pega un enlace válido.", resultado="error")
+                estado.update(mensaje="invalido", resultado="error")
             elif not estado["ocupado"]:
-                estado.update(ocupado=True, mensaje="Preparando…",
+                estado.update(ocupado=True, mensaje="preparando",
                               porcentaje=None, resultado="", pasos=[], paso=0)
                 threading.Thread(target=trabajar, daemon=True,
                                  args=(lambda: descargar(url, formato, calidad),)).start()
@@ -403,6 +658,12 @@ def vigilar(servidor):
 
 
 def main():
+    global idioma
+    try:
+        guardado = json.loads(AJUSTES.read_text())["idioma"]
+        idioma = guardado if guardado in TEXTOS else ""
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
     servidor = ThreadingHTTPServer(("127.0.0.1", 0), Servidor)
     direccion = f"http://127.0.0.1:{servidor.server_port}/"
     print("Abierto en", direccion, flush=True)
