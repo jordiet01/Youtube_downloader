@@ -27,6 +27,7 @@ CARPETA = Path.home() / "Downloads"
 TOKEN = secrets.token_urlsafe(16)  # impide que otras webs usen este servidor
 INACTIVIDAD = 300  # segundos sin página abierta antes de cerrarse
 REPO = "https://github.com/jordiet01/Youtube_downloader"
+pendiente = {}  # archivo ya preparado que aún no se ha guardado
 CALIDADES = ("max", "2160", "1440", "1080", "720", "480", "360", "240")
 estado = {"ocupado": False, "mensaje": "", "porcentaje": None, "resultado": "",
           "pasos": [], "paso": 0, "segundos": 0}
@@ -68,6 +69,14 @@ PAGINA = """<!doctype html>
  label{display:block;margin-top:1rem;color:var(--suave)}
  select{width:100%;margin-top:.35rem;padding:.7rem;border-radius:10px;font:inherit;
         border:1px solid var(--borde);background:var(--fondo);color:var(--texto)}
+ select{appearance:none;-webkit-appearance:none;padding-right:2.8rem!important;
+        background-image:linear-gradient(45deg,transparent 50%,var(--suave) 50%),
+          linear-gradient(135deg,var(--suave) 50%,transparent 50%);
+        background-position:right 1.35rem center,right 1rem center;
+        background-size:.36rem .36rem;background-repeat:no-repeat}
+ #guardar{display:block;width:100%;margin-top:.8rem;padding:.85rem;border:0;border-radius:10px;
+        background:var(--b);color:#fff;font-weight:600}
+ #guardar[hidden]{display:none}
  #pasos{list-style:none;padding:0;margin:0 0 1rem}
  #pasos li{padding:.2rem 0;color:var(--suave)}
  #pasos li::before{content:"○";display:inline-block;width:1.6rem}
@@ -113,6 +122,7 @@ PAGINA = """<!doctype html>
   <div class="linea"><span id="fase"></span><span id="pct"></span></div>
  </div>
  <p id="estado"></p>
+ <button id="guardar" onclick="guardar()" hidden>Elegir carpeta y guardar</button>
 </section></main>
 <footer><a href="__REPO__" target="_blank" rel="noopener">GitHub · jordiet01/Youtube_downloader</a></footer>
 <script>
@@ -136,7 +146,9 @@ function pintar(r){
   $("pct").textContent=p===null?"":p+" %";
   $("estado").textContent=r.ocupado?"":r.mensaje;
   $("estado").className=r.resultado;
+  $("guardar").hidden=r.ocupado||r.resultado!=="pendiente";
 }
+async function guardar(){pintar(await api("/guardar"))}
 async function bajar(formato){
   pintar(await api("/descargar",{url:$("url").value.trim(),formato,calidad:$("calidad").value}));
 }
@@ -183,6 +195,13 @@ def elegir_carpeta():
     r = subprocess.run(orden, capture_output=True, encoding="utf-8", env=entorno, **extra)
     ruta = r.stdout.strip()
     return Path(ruta) if r.returncode == 0 and ruta else None
+
+
+def limpiar_pendiente():
+    """Borra la carpeta temporal que creó la propia aplicación."""
+    if pendiente:
+        shutil.rmtree(pendiente["temporal"], ignore_errors=True)
+        pendiente.clear()
 
 
 def empezar_paso(numero, porcentaje=None):
@@ -261,47 +280,66 @@ def nombre_libre(carpeta, titulo, extension):
     return destino
 
 
-def procesar(url, formato, calidad, carpeta):
+def procesar(url, formato, calidad, temporal):
+    """Descarga y convierte en una carpeta temporal. Devuelve (archivo, título)."""
     estado["pasos"] = (["Analizar el enlace", "Descargar audio", "Convertir a MP3"]
                        if formato == "mp3" else
                        ["Analizar el enlace", "Descargar vídeo", "Descargar audio",
-                        "Unir vídeo y audio"])
+                        "Unir vídeo y audio"]) + ["Guardar en tu carpeta"]
     empezar_paso(0)
-    with tempfile.TemporaryDirectory(dir=carpeta, prefix=".descarga-") as temporal:
-        with yt_dlp.YoutubeDL(opciones(formato, calidad, Path(temporal))) as ydl:
-            info = ydl.extract_info(url, download=False)
-            empezar_paso(1, 0)
-            info = ydl.process_ie_result(info, download=True)
-        partes = info["requested_downloads"]
-        rutas = [p["filepath"] for p in partes]
-        empezar_paso(len(estado["pasos"]) - 1, 0)
-        salida = Path(temporal) / f"salida.{formato}"
-        if formato == "mp3":
-            argumentos = ["-i", rutas[0], "-vn", "-c:a", "libmp3lame", "-b:a", "192k"]
-        else:
-            audio = partes[-1].get("acodec") or ""
-            argumentos = [x for ruta in rutas for x in ("-i", ruta)]
-            argumentos += ["-map", "0:v:0", "-map", f"{len(rutas) - 1}:a:0?", "-c:v", "copy",
-                           "-c:a", "copy" if audio.startswith("mp4a") else "aac",
-                           "-movflags", "+faststart"]
-        ejecutar_ffmpeg([*argumentos, str(salida)], rutas[0])
-        destino = nombre_libre(carpeta, info.get("title") or "", formato)
-        salida.replace(destino)
-    return destino
+    with yt_dlp.YoutubeDL(opciones(formato, calidad, temporal)) as ydl:
+        info = ydl.extract_info(url, download=False)
+        empezar_paso(1, 0)
+        info = ydl.process_ie_result(info, download=True)
+    partes = info["requested_downloads"]
+    rutas = [p["filepath"] for p in partes]
+    empezar_paso(len(estado["pasos"]) - 2, 0)
+    salida = temporal / f"salida.{formato}"
+    if formato == "mp3":
+        argumentos = ["-i", rutas[0], "-vn", "-c:a", "libmp3lame", "-b:a", "192k"]
+    else:
+        audio = partes[-1].get("acodec") or ""
+        argumentos = [x for ruta in rutas for x in ("-i", ruta)]
+        argumentos += ["-map", "0:v:0", "-map", f"{len(rutas) - 1}:a:0?", "-c:v", "copy",
+                       "-c:a", "copy" if audio.startswith("mp4a") else "aac",
+                       "-movflags", "+faststart"]
+    ejecutar_ffmpeg([*argumentos, str(salida)], rutas[0])
+    return salida, info.get("title") or ""
+
+
+def guardar():
+    """Pregunta la carpeta y mueve allí el archivo preparado."""
+    empezar_paso(len(estado["pasos"]) - 1)
+    estado["mensaje"] = "Elige una carpeta…"
+    carpeta = elegir_carpeta()
+    if carpeta is None:
+        estado.update(mensaje="Aún no se ha guardado. Pulsa el botón para elegir carpeta.",
+                      resultado="pendiente")
+        return
+    salida = pendiente["salida"]
+    destino = nombre_libre(carpeta, pendiente["titulo"], salida.suffix[1:])
+    shutil.move(salida, destino)
+    limpiar_pendiente()
+    estado.update(mensaje=f"Listo. Guardado como {destino}", porcentaje=100, resultado="ok")
 
 
 def descargar(url, formato, calidad):
+    limpiar_pendiente()
+    pendiente["temporal"] = Path(tempfile.mkdtemp(prefix="descargador-"))
+    salida, titulo = procesar(url, formato, calidad, pendiente["temporal"])
+    pendiente.update(salida=salida, titulo=titulo)
+    guardar()
+
+
+def trabajar(tarea):
+    """Ejecuta una tarea en segundo plano y recoge sus errores."""
     global ultimo_contacto
     try:
-        carpeta = elegir_carpeta()
-        if carpeta is None:
-            estado.update(mensaje="Descarga cancelada.", resultado="")
-            return
-        destino = procesar(url, formato, calidad, carpeta)
-        estado.update(mensaje=f"Listo. Guardado como {destino}", porcentaje=100, resultado="ok")
+        tarea()
     except Exception as e:
         texto = re.sub(r"\x1b\[[0-9;]*m", "", str(e))  # quita los códigos de color
-        estado.update(mensaje=f"No se ha podido descargar:\n{texto}", resultado="error")
+        estado.update(mensaje=f"No se ha podido completar:\n{texto}",
+                      resultado="pendiente" if pendiente.get("salida") else "error")
     finally:
         estado["ocupado"] = False
         ultimo_contacto = time.time()
@@ -340,9 +378,13 @@ class Servidor(BaseHTTPRequestHandler):
             if not url.startswith(("http://", "https://")) or formato not in ("mp3", "mp4"):
                 estado.update(mensaje="Pega un enlace válido.", resultado="error")
             elif not estado["ocupado"]:
-                estado.update(ocupado=True, mensaje="Elige una carpeta…",
+                estado.update(ocupado=True, mensaje="Preparando…",
                               porcentaje=None, resultado="", pasos=[], paso=0)
-                threading.Thread(target=descargar, args=(url, formato, calidad), daemon=True).start()
+                threading.Thread(target=trabajar, daemon=True,
+                                 args=(lambda: descargar(url, formato, calidad),)).start()
+        if self.path == "/guardar" and pendiente.get("salida") and not estado["ocupado"]:
+            estado.update(ocupado=True, resultado="")
+            threading.Thread(target=trabajar, args=(guardar,), daemon=True).start()
         estado["segundos"] = int(time.time() - inicio_paso)
         self.responder(json.dumps(estado))
         if self.path == "/salir":  # primero responder, luego cerrar
@@ -368,6 +410,7 @@ def main():
     if "--sin-navegador" not in sys.argv:
         webbrowser.open(direccion)
     servidor.serve_forever()
+    limpiar_pendiente()
 
 
 if __name__ == "__main__":
