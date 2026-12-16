@@ -1,0 +1,6 @@
+.venv/
+build/
+dist/
+dmg/
+*.spec
+__pycache__/

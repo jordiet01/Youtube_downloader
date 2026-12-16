@@ -1,0 +1,33 @@
+"""Genera la aplicación para el sistema en el que se ejecuta."""
+import platform
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import deno
+import PyInstaller.__main__
+
+sistema = platform.system()
+args = ["app.py", "--name", "Descargador", "--noconfirm", "--windowed",
+        "--collect-all", "yt_dlp", "--collect-all", "yt_dlp_ejs",
+        "--collect-all", "imageio_ffmpeg",
+        # app.py espera encontrar deno en la raíz del paquete
+        "--add-binary", f"{deno.find_deno_bin()}{';' if sistema == 'Windows' else ':'}."]
+PyInstaller.__main__.run(args)
+
+if sistema == "Darwin":
+    dmg = Path("dmg")
+    shutil.rmtree(dmg, ignore_errors=True)
+    dmg.mkdir()
+    shutil.copytree("dist/Descargador.app", dmg / "Descargador.app", symlinks=True)
+    (dmg / "Applications").symlink_to("/Applications")
+    subprocess.run(["hdiutil", "create", "-volname", "Descargador", "-srcfolder", "dmg",
+                    "-ov", "-format", "UDZO",
+                    f"dist/Descargador-{platform.machine()}.dmg"], check=True)
+elif sistema == "Windows":
+    iscc = shutil.which("iscc") or r"C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+    subprocess.run([iscc, "instalador.iss"], check=True)
+else:
+    shutil.copy("instalar_linux.sh", "dist/Descargador/instalar.sh")
+    shutil.make_archive("dist/Descargador-linux", "gztar", "dist", "Descargador")
