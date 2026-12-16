@@ -7,6 +7,7 @@ import secrets
 import shutil
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 import webbrowser
@@ -26,7 +27,10 @@ CARPETA = Path.home() / "Downloads"
 TOKEN = secrets.token_urlsafe(16)  # impide que otras webs usen este servidor
 INACTIVIDAD = 300  # segundos sin página abierta antes de cerrarse
 REPO = "https://github.com/jordiet01/Youtube_downloader"
-estado = {"ocupado": False, "mensaje": "", "porcentaje": None, "resultado": ""}
+CALIDADES = ("max", "2160", "1440", "1080", "720", "480", "360", "240")
+estado = {"ocupado": False, "mensaje": "", "porcentaje": None, "resultado": "",
+          "pasos": [], "paso": 0, "segundos": 0}
+inicio_paso = time.time()
 ultimo_contacto = time.time()
 
 PAGINA = """<!doctype html>
@@ -61,6 +65,15 @@ PAGINA = """<!doctype html>
  #mp3{background:var(--b)} #mp4{background:var(--a)}
  button:hover{filter:brightness(1.08)}
  button:disabled{opacity:.5;cursor:default}
+ label{display:block;margin-top:1rem;color:var(--suave)}
+ select{width:100%;margin-top:.35rem;padding:.7rem;border-radius:10px;font:inherit;
+        border:1px solid var(--borde);background:var(--fondo);color:var(--texto)}
+ #pasos{list-style:none;padding:0;margin:0 0 1rem}
+ #pasos li{padding:.2rem 0;color:var(--suave)}
+ #pasos li::before{content:"○";display:inline-block;width:1.6rem}
+ #pasos li.hecho::before{content:"✓";color:#1f9d55}
+ #pasos li.actual{color:var(--texto);font-weight:600}
+ #pasos li.actual::before{content:"●";color:var(--b)}
  #progreso{margin-top:1.5rem}
  .pista{height:12px;background:var(--borde);border-radius:99px;overflow:hidden}
  #barra{height:100%;width:0;border-radius:99px;transition:width .4s;
@@ -78,11 +91,24 @@ PAGINA = """<!doctype html>
  <h1>Descarga audio o vídeo</h1>
  <p class="sub">Pega un enlace de YouTube y elige el formato.</p>
  <input id="url" placeholder="https://www.youtube.com/watch?v=..." autofocus>
+ <label>Calidad del vídeo (solo MP4)
+  <select id="calidad">
+   <option value="max">Máxima disponible</option>
+   <option value="2160">2160p (4K)</option>
+   <option value="1440">1440p</option>
+   <option value="1080" selected>1080p</option>
+   <option value="720">720p</option>
+   <option value="480">480p</option>
+   <option value="360">360p</option>
+   <option value="240">240p</option>
+  </select>
+ </label>
  <div class="botones">
   <button id="mp3" onclick="bajar('mp3')">&#9835; MP3 · Audio</button>
   <button id="mp4" onclick="bajar('mp4')">&#9654; MP4 · Vídeo</button>
  </div>
  <div id="progreso" hidden>
+  <ol id="pasos"></ol>
   <div class="pista"><div id="barra"></div></div>
   <div class="linea"><span id="fase"></span><span id="pct"></span></div>
  </div>
@@ -94,18 +120,25 @@ const T="__TOKEN__", $=id=>document.getElementById(id);
 const api=(ruta,datos)=>fetch(ruta,{method:"POST",headers:{"X-Token":T},
   body:JSON.stringify(datos||{})}).then(r=>r.json());
 function pintar(r){
-  const p=r.porcentaje;
-  $("mp3").disabled=$("mp4").disabled=r.ocupado;
-  $("progreso").hidden=!r.ocupado && r.resultado!=="ok";
+  const p=r.porcentaje, ok=r.resultado==="ok";
+  $("mp3").disabled=$("mp4").disabled=$("calidad").disabled=r.ocupado;
+  $("progreso").hidden=!r.ocupado && !ok;
+  $("pasos").replaceChildren(...r.pasos.map((texto,i)=>{
+    const li=document.createElement("li");
+    li.textContent=texto;
+    li.className=ok||i<r.paso?"hecho":i===r.paso?"actual":"";
+    return li;
+  }));
   $("barra").className=r.ocupado&&p===null?"indefinida":"";
   $("barra").style.width=(p||0)+"%";
+  $("fase").textContent=!r.ocupado?(ok?"Completado":""):
+    r.pasos.length?`Paso ${r.paso+1} de ${r.pasos.length} · ${r.segundos} s`:r.mensaje;
   $("pct").textContent=p===null?"":p+" %";
-  $("fase").textContent=r.ocupado?r.mensaje:(r.resultado==="ok"?"Completado":"");
   $("estado").textContent=r.ocupado?"":r.mensaje;
   $("estado").className=r.resultado;
 }
 async function bajar(formato){
-  pintar(await api("/descargar",{url:$("url").value.trim(),formato}));
+  pintar(await api("/descargar",{url:$("url").value.trim(),formato,calidad:$("calidad").value}));
 }
 async function salir(){
   clearInterval(reloj); await api("/salir");
@@ -152,15 +185,24 @@ def elegir_carpeta():
     return Path(ruta) if r.returncode == 0 and ruta else None
 
 
+def empezar_paso(numero, porcentaje=None):
+    global inicio_paso
+    inicio_paso = time.time()
+    estado.update(paso=numero, porcentaje=porcentaje)
+
+
 def progreso(d):
-    if d["status"] == "downloading":
-        solo_audio = d.get("info_dict", {}).get("vcodec") == "none"
-        estado["mensaje"] = "Descargando audio…" if solo_audio else "Descargando…"
-        total = d.get("total_bytes") or d.get("total_bytes_estimate")
-        estado["porcentaje"] = (min(100, int(d["downloaded_bytes"] * 100 / total))
-                                if total else None)
-    elif d["status"] == "finished":
-        estado.update(mensaje="Procesando…", porcentaje=None)
+    if d["status"] != "downloading":
+        return
+    solo_audio = d.get("info_dict", {}).get("vcodec") == "none"
+    buscado = "Descargar audio" if solo_audio else "Descargar vídeo"
+    if buscado in estado["pasos"]:
+        numero = estado["pasos"].index(buscado)
+        if numero > estado["paso"]:
+            empezar_paso(numero, 0)
+    total = d.get("total_bytes") or d.get("total_bytes_estimate")
+    estado["porcentaje"] = (min(100, int(d["downloaded_bytes"] * 100 / total))
+                            if total else None)
 
 
 def ruta_deno():
@@ -170,9 +212,9 @@ def ruta_deno():
     return deno.find_deno_bin()
 
 
-def opciones(formato, carpeta):
+def opciones(formato, calidad, temporal):
     opts = {
-        "outtmpl": str(carpeta / "%(title)s.%(ext)s"),
+        "outtmpl": str(temporal / "%(format_id)s.%(ext)s"),
         "noplaylist": True,
         "quiet": True,
         "noprogress": True,
@@ -182,34 +224,86 @@ def opciones(formato, carpeta):
     }
     if formato == "mp3":
         opts["format"] = "bestaudio/best"
-        opts["postprocessors"] = [{"key": "FFmpegExtractAudio",
-                                   "preferredcodec": "mp3",
-                                   "preferredquality": "192"}]
     else:
-        opts["format"] = "bestvideo*+bestaudio/best"
-        opts["format_sort"] = ["vcodec:h264", "res", "acodec:aac"]
-        opts["merge_output_format"] = "mp4"
-        opts["postprocessors"] = [{"key": "FFmpegVideoRemuxer",
-                                   "preferedformat": "mp4"}]
+        # la coma baja vídeo y audio por separado; se unen después con FFmpeg
+        opts["format"] = "bv*,ba"
+        resolucion = "res" if calidad == "max" else f"res:{calidad}"
+        opts["format_sort"] = [resolucion, "vcodec:h264", "acodec:aac"]
     return opts
 
 
-def descargar(url, formato):
+def ejecutar_ffmpeg(argumentos, origen):
+    """Ejecuta FFmpeg actualizando el porcentaje."""
+    ffmpeg = imageio_ffmpeg.get_ffmpeg_exe()
+    extra = {"creationflags": subprocess.CREATE_NO_WINDOW} if os.name == "nt" else {}
+    info = subprocess.run([ffmpeg, "-hide_banner", "-i", str(origen)], capture_output=True,
+                          encoding="utf-8", errors="replace", **extra).stderr
+    m = re.search(r"Duration: (\d+):(\d+):([\d.]+)", info)
+    duracion = int(m[1]) * 3600 + int(m[2]) * 60 + float(m[3]) if m else 0
+    with tempfile.TemporaryFile("w+", encoding="utf-8", errors="replace") as errores:
+        with subprocess.Popen([ffmpeg, "-v", "error", "-nostats", "-progress", "pipe:1", "-y",
+                               *argumentos], stdout=subprocess.PIPE, stderr=errores,
+                              stdin=subprocess.DEVNULL, text=True, **extra) as proceso:
+            for linea in proceso.stdout:
+                clave, _, valor = linea.strip().partition("=")
+                if clave == "out_time_us" and valor.isdigit() and duracion:
+                    estado["porcentaje"] = min(99, int(int(valor) / 10_000 / duracion))
+        if proceso.returncode:
+            errores.seek(0)
+            raise RuntimeError(errores.read()[-500:])
+
+
+def nombre_libre(carpeta, titulo, extension):
+    base = yt_dlp.utils.sanitize_filename(titulo)[:120] or "descarga"
+    destino, n = carpeta / f"{base}.{extension}", 2
+    while destino.exists():
+        destino, n = carpeta / f"{base} ({n}).{extension}", n + 1
+    return destino
+
+
+def procesar(url, formato, calidad, carpeta):
+    estado["pasos"] = (["Analizar el enlace", "Descargar audio", "Convertir a MP3"]
+                       if formato == "mp3" else
+                       ["Analizar el enlace", "Descargar vídeo", "Descargar audio",
+                        "Unir vídeo y audio"])
+    empezar_paso(0)
+    with tempfile.TemporaryDirectory(dir=carpeta, prefix=".descarga-") as temporal:
+        with yt_dlp.YoutubeDL(opciones(formato, calidad, Path(temporal))) as ydl:
+            info = ydl.extract_info(url, download=False)
+            empezar_paso(1, 0)
+            info = ydl.process_ie_result(info, download=True)
+        partes = info["requested_downloads"]
+        rutas = [p["filepath"] for p in partes]
+        empezar_paso(len(estado["pasos"]) - 1, 0)
+        salida = Path(temporal) / f"salida.{formato}"
+        if formato == "mp3":
+            argumentos = ["-i", rutas[0], "-vn", "-c:a", "libmp3lame", "-b:a", "192k"]
+        else:
+            audio = partes[-1].get("acodec") or ""
+            argumentos = [x for ruta in rutas for x in ("-i", ruta)]
+            argumentos += ["-map", "0:v:0", "-map", f"{len(rutas) - 1}:a:0?", "-c:v", "copy",
+                           "-c:a", "copy" if audio.startswith("mp4a") else "aac",
+                           "-movflags", "+faststart"]
+        ejecutar_ffmpeg([*argumentos, str(salida)], rutas[0])
+        destino = nombre_libre(carpeta, info.get("title") or "", formato)
+        salida.replace(destino)
+    return destino
+
+
+def descargar(url, formato, calidad):
+    global ultimo_contacto
     try:
         carpeta = elegir_carpeta()
         if carpeta is None:
             estado.update(mensaje="Descarga cancelada.", resultado="")
             return
-        estado["mensaje"] = "Preparando…"
-        with yt_dlp.YoutubeDL(opciones(formato, carpeta)) as ydl:
-            ydl.download([url])
-        estado.update(mensaje=f"Listo. Guardado en {carpeta}", porcentaje=100, resultado="ok")
+        destino = procesar(url, formato, calidad, carpeta)
+        estado.update(mensaje=f"Listo. Guardado como {destino}", porcentaje=100, resultado="ok")
     except Exception as e:
         texto = re.sub(r"\x1b\[[0-9;]*m", "", str(e))  # quita los códigos de color
         estado.update(mensaje=f"No se ha podido descargar:\n{texto}", resultado="error")
     finally:
-        estado.update(ocupado=False)
-        global ultimo_contacto
+        estado["ocupado"] = False
         ultimo_contacto = time.time()
 
 
@@ -240,12 +334,16 @@ class Servidor(BaseHTTPRequestHandler):
 
         if self.path == "/descargar":
             url, formato = datos.get("url", ""), datos.get("formato")
+            calidad = datos.get("calidad")
+            if calidad not in CALIDADES:
+                calidad = "1080"
             if not url.startswith(("http://", "https://")) or formato not in ("mp3", "mp4"):
                 estado.update(mensaje="Pega un enlace válido.", resultado="error")
             elif not estado["ocupado"]:
                 estado.update(ocupado=True, mensaje="Elige una carpeta…",
-                              porcentaje=None, resultado="")
-                threading.Thread(target=descargar, args=(url, formato), daemon=True).start()
+                              porcentaje=None, resultado="", pasos=[], paso=0)
+                threading.Thread(target=descargar, args=(url, formato, calidad), daemon=True).start()
+        estado["segundos"] = int(time.time() - inicio_paso)
         self.responder(json.dumps(estado))
         if self.path == "/salir":  # primero responder, luego cerrar
             threading.Thread(target=self.server.shutdown).start()
