@@ -9,6 +9,7 @@ cat > "$HOME/.local/share/applications/descargador.desktop" <<FIN
 Type=Application
 Name=Descargador
 Exec="$DESTINO/Descargador"
+Icon=$DESTINO/icono.png
 Terminal=false
 Categories=AudioVideo;
 FIN

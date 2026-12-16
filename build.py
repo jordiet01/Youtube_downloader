@@ -14,6 +14,8 @@ args = ["app.py", "--name", "Descargador", "--noconfirm", "--windowed",
         "--collect-all", "imageio_ffmpeg",
         # app.py espera encontrar deno en la raíz del paquete
         "--add-binary", f"{deno.find_deno_bin()}{';' if sistema == 'Windows' else ':'}."]
+if sistema in ("Windows", "Darwin"):
+    args += ["--icon", "icono.ico" if sistema == "Windows" else "icono.icns"]
 PyInstaller.__main__.run(args)
 
 if sistema == "Darwin":
@@ -30,4 +32,5 @@ elif sistema == "Windows":
     subprocess.run([iscc, "instalador.iss"], check=True)
 else:
     shutil.copy("instalar_linux.sh", "dist/Descargador/instalar.sh")
+    shutil.copy("icono.png", "dist/Descargador/icono.png")
     shutil.make_archive("dist/Descargador-linux", "gztar", "dist", "Descargador")

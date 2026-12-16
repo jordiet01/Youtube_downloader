@@ -251,7 +251,8 @@ ultimo_contacto = time.time()
 PAGINA = """<!doctype html>
 <html><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Descargador</title>
+<title>Youtube Downloader</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23e5383b'/><stop offset='1' stop-color='%237b2ff7'/></linearGradient></defs><rect x='4' y='4' width='56' height='56' rx='13' fill='url(%23g)'/><path d='M32 17v12' stroke='white' stroke-width='6' stroke-linecap='round'/><path d='M22 29h20L32 41Z' fill='white' stroke='white' stroke-width='3' stroke-linejoin='round'/><path d='M20 49h24' stroke='white' stroke-width='4' stroke-linecap='round'/></svg>">
 <style>
  :root{--fondo:#f4f5fb;--tarjeta:#fff;--texto:#1c1e2b;--suave:#6b7085;--borde:#e2e4ef;
        --a:#e5383b;--b:#7b2ff7}
@@ -268,6 +269,9 @@ PAGINA = """<!doctype html>
         background-color:rgba(255,255,255,.18);color:#fff;border-radius:8px}
  header select{--suave:#fff} header option{color:#111}
  .acciones{display:flex;gap:.6rem;align-items:center}
+ header strong{display:flex;align-items:center;gap:.5rem}
+ header img{width:2.2rem;height:2.2rem;filter:drop-shadow(0 0 1px #fff)}
+ header{flex-wrap:wrap;gap:.6rem}
  header button{background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:8px;
         padding:.5rem .9rem}
  main{flex:1;display:flex;align-items:center;justify-content:center;padding:1.5rem}
@@ -314,7 +318,7 @@ PAGINA = """<!doctype html>
  footer{text-align:center;padding:1rem;color:var(--suave);font-size:.9rem}
  footer a{color:inherit;font-weight:600}
 </style>
-<header><strong>&#11015; Descargador</strong><div class="acciones"><select id="idioma" aria-label="Language" onchange="cambiarIdioma()"></select>
+<header><strong><img src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23e5383b'/><stop offset='1' stop-color='%237b2ff7'/></linearGradient></defs><rect x='4' y='4' width='56' height='56' rx='13' fill='url(%23g)'/><path d='M32 17v12' stroke='white' stroke-width='6' stroke-linecap='round'/><path d='M22 29h20L32 41Z' fill='white' stroke='white' stroke-width='3' stroke-linejoin='round'/><path d='M20 49h24' stroke='white' stroke-width='4' stroke-linecap='round'/></svg>" alt="">Youtube Downloader</strong><div class="acciones"><select id="idioma" aria-label="Language" onchange="cambiarIdioma()"></select>
  <button data-t="cerrar" onclick="salir()"></button></div></header>
 <main><section class="tarjeta">
  <h1 data-t="titulo"></h1>

@@ -6,6 +6,7 @@ DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 OutputDir=dist
 OutputBaseFilename=Descargador-instalador
+SetupIconFile=icono.ico
 
 [Files]
 Source: "dist\Descargador\*"; DestDir: "{app}"; Flags: recursesubdirs ignoreversion
