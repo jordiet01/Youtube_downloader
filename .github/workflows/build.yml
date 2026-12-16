@@ -25,3 +25,15 @@ jobs:
             dist/*.exe
             dist/*.dmg
             dist/*.tar.gz
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with: {path: dist, merge-multiple: true}
+      - run: gh release create "v${{ github.run_number }}" dist/* --target "$GITHUB_SHA" --title "Youtube Downloader v${{ github.run_number }}" --generate-notes --latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}

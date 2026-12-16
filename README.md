@@ -14,14 +14,12 @@
 - 💻 Windows, macOS and Linux, no Python needed
 
 ### Install
-Open [Actions](https://github.com/jordiet01/Youtube_downloader/actions), pick the latest successful run and download your system's file under **Artifacts** (you need to be signed in to GitHub, and artifacts expire).
-
-| System | Artifact | How to install |
+| System | Download | How to install |
 |---|---|---|
-| Windows | `Descargador-windows` | Run the `.exe` |
-| Mac (Apple Silicon) | `Descargador-mac-apple-silicon` | Open the `.dmg`, drag to Applications |
-| Mac (Intel) | `Descargador-mac-intel` | Open the `.dmg`, drag to Applications |
-| Linux | `Descargador-linux` | Extract and run `./instalar.sh` (needs `zenity` or `kdialog` to choose folders) |
+| Windows | [⬇️ Download](https://github.com/jordiet01/Youtube_downloader/releases/latest/download/Descargador-instalador.exe) | Run the `.exe` |
+| Mac (Apple Silicon) | [⬇️ Download](https://github.com/jordiet01/Youtube_downloader/releases/latest/download/Descargador-arm64.dmg) | Open the `.dmg`, drag to Applications |
+| Mac (Intel) | [⬇️ Download](https://github.com/jordiet01/Youtube_downloader/releases/latest/download/Descargador-x86_64.dmg) | Open the `.dmg`, drag to Applications |
+| Linux | [⬇️ Download](https://github.com/jordiet01/Youtube_downloader/releases/latest/download/Descargador-linux.tar.gz) | Extract and run `./instalar.sh` (needs `zenity` or `kdialog` to choose folders) |
 
 The app is not code-signed. On Windows choose **More info → Run anyway**. On macOS go to **Privacy & Security → Open Anyway**.
 
@@ -52,14 +50,12 @@ YouTube changes often. Run the workflow again to get the latest [yt-dlp](https:/
 - 💻 Windows, macOS y Linux, sin necesidad de Python
 
 ### Instalación
-Entra en [Actions](https://github.com/jordiet01/Youtube_downloader/actions), abre la última ejecución correcta y descarga el archivo de tu sistema en **Artifacts** (hace falta iniciar sesión en GitHub, y los artifacts caducan).
-
-| Sistema | Artifact | Cómo se instala |
+| Sistema | Descarga | Cómo se instala |
 |---|---|---|
-| Windows | `Descargador-windows` | Ejecuta el `.exe` |
-| Mac (Apple Silicon) | `Descargador-mac-apple-silicon` | Abre el `.dmg` y arrastra a Applications |
-| Mac (Intel) | `Descargador-mac-intel` | Abre el `.dmg` y arrastra a Applications |
-| Linux | `Descargador-linux` | Descomprime y ejecuta `./instalar.sh` (necesita `zenity` o `kdialog` para elegir carpeta) |
+| Windows | [⬇️ Descargar](https://github.com/jordiet01/Youtube_downloader/releases/latest/download/Descargador-instalador.exe) | Ejecuta el `.exe` |
+| Mac (Apple Silicon) | [⬇️ Descargar](https://github.com/jordiet01/Youtube_downloader/releases/latest/download/Descargador-arm64.dmg) | Abre el `.dmg` y arrastra a Applications |
+| Mac (Intel) | [⬇️ Descargar](https://github.com/jordiet01/Youtube_downloader/releases/latest/download/Descargador-x86_64.dmg) | Abre el `.dmg` y arrastra a Applications |
+| Linux | [⬇️ Descargar](https://github.com/jordiet01/Youtube_downloader/releases/latest/download/Descargador-linux.tar.gz) | Descomprime y ejecuta `./instalar.sh` (necesita `zenity` o `kdialog` para elegir carpeta) |
 
 La app no está firmada. En Windows pulsa **Más información → Ejecutar de todas formas**. En macOS ve a **Privacidad y seguridad → Abrir igualmente**.
 
