@@ -20,7 +20,7 @@ jobs:
       - run: python build.py
       - uses: actions/upload-artifact@v6
         with:
-          name: Descargador-${{ matrix.nombre }}
+          name: Youtube downloader-${{ matrix.nombre }}
           path: |
             dist/*.exe
             dist/*.dmg
