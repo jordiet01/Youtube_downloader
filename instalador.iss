@@ -1,16 +1,16 @@
 [Setup]
-AppName=Descargador
+AppName=Youtube Downloader
 AppVersion=1.0
-DefaultDirName={localappdata}\Programs\Descargador
+DefaultDirName={localappdata}\Programs\Youtube Downloader
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 OutputDir=dist
-OutputBaseFilename=Descargador-instalador
+OutputBaseFilename=Youtube-Downloader-instalador
 SetupIconFile=icono.ico
 
 [Files]
-Source: "dist\Descargador\*"; DestDir: "{app}"; Flags: recursesubdirs ignoreversion
+Source: "dist\Youtube Downloader\*"; DestDir: "{app}"; Flags: recursesubdirs ignoreversion
 
 [Icons]
-Name: "{autodesktop}\Descargador"; Filename: "{app}\Descargador.exe"
-Name: "{autoprograms}\Descargador"; Filename: "{app}\Descargador.exe"
+Name: "{autodesktop}\Youtube Downloader"; Filename: "{app}\Youtube Downloader.exe"
+Name: "{autoprograms}\Youtube Downloader"; Filename: "{app}\Youtube Downloader.exe"

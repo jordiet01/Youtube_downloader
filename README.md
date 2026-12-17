@@ -16,10 +16,10 @@
 ### Install
 | System | Download | How to install |
 |---|---|---|
-| Windows | [⬇️ Download](https://github.com/jordiet01/Youtube_downloader/releases/latest/download/Descargador-instalador.exe) | Run the `.exe` |
-| Mac (Apple Silicon) | [⬇️ Download](https://github.com/jordiet01/Youtube_downloader/releases/latest/download/Descargador-arm64.dmg) | Open the `.dmg`, drag to Applications |
-| Mac (Intel) | [⬇️ Download](https://github.com/jordiet01/Youtube_downloader/releases/latest/download/Descargador-x86_64.dmg) | Open the `.dmg`, drag to Applications |
-| Linux | [⬇️ Download](https://github.com/jordiet01/Youtube_downloader/releases/latest/download/Descargador-linux.tar.gz) | Extract and run `./instalar.sh` (needs `zenity` or `kdialog` to choose folders) |
+| Windows | [⬇️ Download](https://github.com/jordiet01/Youtube_downloader/releases/latest/download/Youtube-Downloader-instalador.exe) | Run the `.exe` |
+| Mac (Apple Silicon) | [⬇️ Download](https://github.com/jordiet01/Youtube_downloader/releases/latest/download/Youtube-Downloader-arm64.dmg) | Open the `.dmg`, drag to Applications |
+| Mac (Intel) | [⬇️ Download](https://github.com/jordiet01/Youtube_downloader/releases/latest/download/Youtube-Downloader-x86_64.dmg) | Open the `.dmg`, drag to Applications |
+| Linux | [⬇️ Download](https://github.com/jordiet01/Youtube_downloader/releases/latest/download/Youtube-Downloader-linux.tar.gz) | Extract and run `./instalar.sh` (needs `zenity` or `kdialog` to choose folders) |
 
 The app is not code-signed. On Windows choose **More info → Run anyway**. On macOS go to **Privacy & Security → Open Anyway**.
 
@@ -52,10 +52,10 @@ YouTube changes often. Run the workflow again to get the latest [yt-dlp](https:/
 ### Instalación
 | Sistema | Descarga | Cómo se instala |
 |---|---|---|
-| Windows | [⬇️ Descargar](https://github.com/jordiet01/Youtube_downloader/releases/latest/download/Descargador-instalador.exe) | Ejecuta el `.exe` |
-| Mac (Apple Silicon) | [⬇️ Descargar](https://github.com/jordiet01/Youtube_downloader/releases/latest/download/Descargador-arm64.dmg) | Abre el `.dmg` y arrastra a Applications |
-| Mac (Intel) | [⬇️ Descargar](https://github.com/jordiet01/Youtube_downloader/releases/latest/download/Descargador-x86_64.dmg) | Abre el `.dmg` y arrastra a Applications |
-| Linux | [⬇️ Descargar](https://github.com/jordiet01/Youtube_downloader/releases/latest/download/Descargador-linux.tar.gz) | Descomprime y ejecuta `./instalar.sh` (necesita `zenity` o `kdialog` para elegir carpeta) |
+| Windows | [⬇️ Descargar](https://github.com/jordiet01/Youtube_downloader/releases/latest/download/Youtube-Downloader-instalador.exe) | Ejecuta el `.exe` |
+| Mac (Apple Silicon) | [⬇️ Descargar](https://github.com/jordiet01/Youtube_downloader/releases/latest/download/Youtube-Downloader-arm64.dmg) | Abre el `.dmg` y arrastra a Applications |
+| Mac (Intel) | [⬇️ Descargar](https://github.com/jordiet01/Youtube_downloader/releases/latest/download/Youtube-Downloader-x86_64.dmg) | Abre el `.dmg` y arrastra a Applications |
+| Linux | [⬇️ Descargar](https://github.com/jordiet01/Youtube_downloader/releases/latest/download/Youtube-Downloader-linux.tar.gz) | Descomprime y ejecuta `./instalar.sh` (necesita `zenity` o `kdialog` para elegir carpeta) |
 
 La app no está firmada. En Windows pulsa **Más información → Ejecutar de todas formas**. En macOS ve a **Privacidad y seguridad → Abrir igualmente**.
 
